@@ -1,243 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaikaran | Data Engineer</title>
-    <link rel="stylesheet" href="style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <script src="https://unpkg.com/typed.js@2.0.15/dist/typed.umd.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaikaran | Data Engineer</title>
+  <meta name="description" content="Jaikaran, Data Engineer focused on data engineering, big data, cloud platforms and AI.">
+  <meta name="theme-color" content="#0b0f1a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jaikaran | Data Engineer">
+  <meta property="og:description" content="Turning raw data into reliable, scalable foundations.">
+  <meta property="og:url" content="https://jaikarancodex.github.io/">
+  <meta property="og:image" content="https://jaikarancodex.github.io/assets/images/portrait.jpg">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" type="module"></script>
 </head>
 <body>
-    <header class="header">
-        <a href="#" class="logo">portfolio</a>
-        <nav class="navbar">
-            <a href="#home" style="--i:1"class="active">Home</a>
-            <a href="#about" style="--i:2"class="active">About</a>
-            <a href="#Skills" style="--i:3"class="active">Skills</a>
-            <a href="#services" style="--i:3"class="active">Interest</a>
-            <a href="#contact" style="--i:5"class="active">Contact</a> 
-        </nav>
-    </header>
-    <section class="home" id="home">
-        <div class="home-content">
-            <h3>Hello, It's Me</h3>
-            <h1>Jaikaran</h1>
-            <h3>And I'm a <span class="text"></span></h3>
-            <p>Turning raw data into reliable, scalable foundations.
-                <br>Data Engineer focused on big data, cloud platforms and AI.</p>
-            <div class="home-scl">
-                <a href="#"style="--i:7"class="active"><i class="bx bxl-facebook"></i></a>
-                <a href="https://www.instagram.com/mr_dark_onyx/" target="_blank" style="--i:8"class="active"><i class="bx bxl-instagram"></i></a>
-                <a href="#"style="--i:9"class="active"><i class="bx bxl-whatsapp"></i></a>
-                <a href="#"style="--i:10"class="active"><i class="bx bxl-twitter"></i></a>
-            </div>   
-            <a href="#about" class="btn-box">More About Me</a> 
-        </div>
-        <span class="home-imglover"></span>
-        <div class="home-img">
-            <img src="profile.jpg" alt="Portrait of Jaikaran" width="800" height="1132">
-        </div>
-    </section>
-    <section class="about" id="about">
-        <div class="about-img">
-            <img src="about.jpg" alt="Jaikaran" width="700" height="900" loading="lazy">
-        </div>
-        <div class="about-text">
-            <h2>About <span>Me</span></h2>
-            <h4>Data Engineer</h4>
-            <p>I'm a Data Engineer working with Python, SQL, PySpark and Databricks. I enjoy solving data problems and learning how to build processing that scales well on cloud platforms.
+  <a class="skip" href="#main">Skip to content</a>
 
-               I aim to keep growing as an engineer, deepening my skills in data engineering and cloud technologies while exploring Generative AI and LLMs.</p>
-            <a href="#Skills" class="btn-box">See My Skills</a>
+  <header class="nav">
+    <a class="brand" href="#home">Jaikaran<span>.</span></a>
+    <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="menu" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#interests">Interests</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="icon-btn theme-btn" type="button" aria-label="Switch color theme">◐</button>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="home">
+      <div class="hero-text">
+        <p class="eyebrow">Hello, I'm Jaikaran</p>
+        <h1>Data <span class="gradient">Engineer</span></h1>
+        <p class="lead">Turning raw data into reliable, scalable foundations.</p>
+        <p class="focus">Focused on <strong data-rotate="Data Engineering|Big Data|Cloud Technologies|AI">Data Engineering</strong></p>
+        <div class="actions">
+          <a class="btn primary" href="#contact">Get in touch</a>
+          <a class="btn" href="https://www.linkedin.com/in/jaikaran-n/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/Jaikarancodex" target="_blank" rel="noopener">GitHub</a>
         </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/images/portrait.jpg" alt="Jaikaran" width="800" height="1000" fetchpriority="high">
+      </figure>
     </section>
-    <section>
-        <div class="services" id="services">
-            <div class="container">
-                <h1 class="sub-title">My <span>Interest</span></h1>
-                <div class="services-list">
-                    <div>
-                        <i class='bx bx-data' style="color:white"></i>
-                        <h2>Data Engineering</h2>
-                        <p>Interested in scalable data processing with Python, SQL, PySpark and Apache Spark.</p>
-                        <a href="#contact" class="read">learn more</a>
-                    </div>
-                    <div>
-                        <i class='bx bx-cloud'></i>
-                        <h2>Cloud Data Platforms</h2>
-                        <p>Exploring cloud data platforms, with a focus on Databricks and Azure Databricks.</p>
-                        <a href="#contact" class="read">learn more</a>
-                    </div>
-                    <div>
-                        <i class='bx bx-brain'></i>
-                        <h2>Generative AI &amp; LLMs</h2>
-                        <p>Curious about Generative AI and large language models, and how they work with data.</p>
-                        <a href="#contact" class="read">learn more</a>
-                    </div>
-                </div>
-            </div>
+
+    <section class="wrap section" id="about">
+      <h2 data-reveal>About me</h2>
+      <div class="about">
+        <div class="card" data-reveal>
+          <p>I'm a Data Engineer working with Python, SQL, PySpark and Databricks. I enjoy solving data problems and learning how to build processing that scales well on cloud platforms.</p>
+          <p>I aim to keep growing as an engineer, deepening my skills in data engineering and cloud technologies while exploring Generative AI and LLMs.</p>
         </div>
+        <pre class="card code" data-reveal aria-label="Profile written as Python code"><code><b>jaikaran</b> = {
+    <i>"role"</i>:  <em>"Data Engineer"</em>,
+    <i>"focus"</i>: [<em>"Data"</em>, <em>"Cloud"</em>, <em>"AI"</em>],
+    <i>"stack"</i>: [<em>"Python"</em>, <em>"SQL"</em>, <em>"PySpark"</em>],
+    <i>"habit"</i>: <em>"Keep learning"</em>,
+}</code></pre>
+      </div>
     </section>
-    <section>
-        <h1 class="title" id="Skills">My <span>Skills</span></h1>
-        <div class="container1" >
-            <h1 class="heading1">Technical Skills</h1>
-            <div class="Technical-bars">
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(33, 174, 255)" class="bx bxl-python"></i> Python</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(250, 250, 2)" class="bx bx-data"></i> SQL</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(247, 107, 42)" class="bx bx-bolt-circle"></i> PySpark</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(247, 107, 42)" class="bx bxs-zap"></i> Apache Spark</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(255, 90, 70)" class="bx bx-layer"></i> Databricks</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(45, 154, 232)" class="bx bxl-microsoft"></i> Azure Databricks</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(0, 249, 208)" class="bx bx-transfer-alt"></i> Lakeflow</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(247, 249, 252)" class="bx bx-book-content"></i> Unity Catalog</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-                <div class="bar">
-                    <div class="info">
-                        <span><i style="color:rgb(247, 249, 252)" class="bx bxl-github"></i> Git &amp; GitHub</span>
-                    </div>
-                    <div class="progress-line">
-                        <span></span>
-                    </div>
-                </div>
-            </div>    
-        </div>
-        <div class="container1">
-            <h1 class="heading1">Professional Mindset</h1>
-            <div class="row0">
-                <div class="radial-bars">
-                    <div class="radial-bar">
-                        <svg x="0px" y="0px" viewBox="0 0 200 200">
-                            <circle class="progress-bar" cx="100" cy="100" r="80"></circle>
-                            <circle class="path path-1" cx="100" cy="100" r="80"></circle>
-                        </svg>
-                        <div class="percentage"><i class="bx bx-book-open"></i></div>
-                        <div class="text">Continuous learning</div>
-                    </div>
-                  </div>
-                <div class="radial-bars">
-                    <div class="radial-bar">
-                        <svg x="0px" y="0px" viewBox="0 0 200 200">
-                            <circle class="progress-bar" cx="100" cy="100" r="80"></circle>
-                            <circle class="path path-2" cx="100" cy="100" r="80"></circle>
-                        </svg>
-                        <div class="percentage"><i class="bx bx-bulb"></i></div>
-                        <div class="text">Problem solving</div>
-                    </div>
-                </div>
-            </div>
-         <div class="row1">
-            <div class="radial-bars">
-                <div class="radial-bar">
-                    <svg x="0px" y="0px" viewBox="0 0 200 200">
-                        <circle class="progress-bar" cx="100" cy="100" r="80"></circle>
-                        <circle class="path path-3" cx="100" cy="100" r="80"></circle>
-                    </svg>
-                    <div class="percentage"><i class="bx bx-compass"></i></div>
-                    <div class="text">Emerging tech</div>
-                </div>
-            </div>
-            <div class="radial-bars">
-                <div class="radial-bar">
-                    <svg x="0px" y="0px" viewBox="0 0 200 200">
-                        <circle class="progress-bar" cx="100" cy="100" r="80"></circle>
-                        <circle class="path path-4" cx="100" cy="100" r="80"></circle>
-                    </svg>
-                    <div class="percentage"><i class="bx bx-trending-up"></i></div>
-                    <div class="text">Skill growth</div>
-                </div>
-            </div>
-          </div>
-        </div>
+
+    <section class="wrap section" id="skills">
+      <h2 data-reveal>Technical skills</h2>
+      <div class="grid three">
+        <article class="card" data-reveal>
+          <h3>Languages &amp; processing</h3>
+          <ul class="chips"><li>Python</li><li>SQL</li><li>PySpark</li><li>Apache Spark</li></ul>
+        </article>
+        <article class="card" data-reveal>
+          <h3>Data platform</h3>
+          <ul class="chips"><li>Databricks</li><li>Azure Databricks</li><li>Lakeflow</li><li>Unity Catalog</li></ul>
+        </article>
+        <article class="card" data-reveal>
+          <h3>Collaboration</h3>
+          <ul class="chips"><li>Git</li><li>GitHub</li></ul>
+        </article>
+      </div>
     </section>
-<section class="contact" id="contact">
-    <div class="contact-text">
-        <h2>Contact <span>Me</span></h2>
-        <h3>Let’s have a Talk!</h3>
-        <p>Open to conversations about data engineering, cloud platforms and AI.</p>
-            <ul class="contact-list">
-                <li><i class='bx bxs-send' style='color:aqua'></i>jaikarannatarajan@gmail.com</li>
-                <li><i class='bx bxs-phone' style='color:aqua'></i>8220728065</li>
-            </ul>
-            <div class="contact-icons">
-                <a href="#"><i class='bx bxl-facebook-circle'></i></a>
-                <a href="#"><i class='bx bxl-twitter'></i></a>
-                <a href="#"><i class='bx bxl-instagram'></i></a>
-                <a href="https://www.linkedin.com/in/jaikaran-n/" target="_blank" rel="noopener"><i class='bx bxl-linkedin-square'></i></a>
-            </div>
-    </div>
-    <div class="contact-form">
-        <form action="mailto:jaikarannatarajan@gmail.com" method="post" enctype="text/plain">
-            <input type="text" name="Name" placeholder="Enter Your Name" required>
-            <input type="email" name="Email" placeholder="Enter Your Email" required>
-            <input type="text" name="Subject" placeholder="Enter Your Subject">
-            <textarea name="body" id="" cols="40" rows="10" placeholder="Enter Your Message" required></textarea>
-           <input type="submit" value="submit" class="send"> 
+
+    <section class="wrap section" id="interests">
+      <h2 data-reveal>Areas of interest</h2>
+      <div class="grid three">
+        <article class="card feature" data-reveal>
+          <span class="num">01</span>
+          <h3>Data Engineering</h3>
+          <p>Scalable data processing with Python, SQL, PySpark and Apache Spark.</p>
+        </article>
+        <article class="card feature" data-reveal>
+          <span class="num">02</span>
+          <h3>Cloud Data Platforms</h3>
+          <p>Cloud data platforms, with a focus on Databricks and Azure Databricks.</p>
+        </article>
+        <article class="card feature" data-reveal>
+          <span class="num">03</span>
+          <h3>Generative AI &amp; LLMs</h3>
+          <p>Generative AI and large language models, and how they work with data.</p>
+        </article>
+      </div>
+
+      <h2 class="sub" data-reveal>How I work</h2>
+      <ul class="grid four mindset">
+        <li class="card" data-reveal>Continuous learning</li>
+        <li class="card" data-reveal>Problem solving</li>
+        <li class="card" data-reveal>Exploring emerging tech</li>
+        <li class="card" data-reveal>Improving engineering skills</li>
+      </ul>
+    </section>
+
+    <section class="wrap section" id="contact">
+      <h2 data-reveal>Let's talk</h2>
+      <div class="contact">
+        <div data-reveal>
+          <p>Open to conversations about data engineering, cloud platforms and AI.</p>
+          <ul class="links">
+            <li data-email hidden><a></a></li>
+            <li><a href="tel:+918220728065">+91 82207 28065</a></li>
+            <li><a href="https://www.linkedin.com/in/jaikaran-n/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://www.instagram.com/mr_dark_onyx/" target="_blank" rel="noopener">Instagram</a></li>
+          </ul>
+        </div>
+        <!-- Put your email address between the quotes of data-mailto to show the email link and this form -->
+        <form class="card" data-reveal data-mailto="" hidden>
+          <label>Name <input name="name" autocomplete="name" required></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required></label>
+          <label>Subject <input name="subject"></label>
+          <label>Message <textarea name="message" rows="5" required></textarea></label>
+          <button class="btn primary" type="submit">Open in email app</button>
         </form>
-    </div>
-</section>
-<a href="#" class="top"><i class='bx bx-chevrons-up'></i></a>
-    <script src="main.js"></script>
-<footer>
-    <div class="last-text">
-        <p>Developed by Jaikaran 2026&copy;</p>
-    </div>
-</footer>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>© <span data-year>2026</span> Jaikaran</p>
+    <a href="#home">Back to top ↑</a>
+  </footer>
 </body>
 </html>
