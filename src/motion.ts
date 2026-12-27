@@ -11,7 +11,7 @@ const { random } = gsap.utils;
 /** Fewer pieces on phones */
 const pieces = (many: number, few: number) => (innerWidth < 800 ? few : many);
 
-/** Share of red, broken data in each scene from PROBLEM to SOLVED */
+/** Share of red, broken data in each scene from SKILLS to APPLIED */
 const NOISE = [0.85, 0.6, 0.35, 0.15, 0.08, 0.03, 0, 0];
 
 /** Every scroll-driven animation. Skipped entirely for visitors who prefer reduced motion. */
@@ -117,7 +117,7 @@ function pipeline(backdrop: Backdrop): void {
     title.setMoving((i > 0 && at < 0.16) || (i < stages.length - 1 && at > 0.6));
     title.target.style.visibility = (i > 0 && at < -0.24) || (i < stages.length - 1 && at > 0.98) ? 'hidden' : 'visible';
   });
-  // Shockwaves mark the moment the data is split up, and the moment the problem is solved
+  // Shockwaves mark the moment the data is split up, and the moment every skill is in place
   let scene = 0;
   const impact = () => {
     const now = Math.round(timeline.time());

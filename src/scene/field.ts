@@ -67,9 +67,9 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
 
   // The two words are measured from the real typeface, so they wait for it to load
   const setWords = () => {
-    const problem = sampleWord('PROBLEM', count);
-    const solved = sampleWord('SOLVED', count);
-    const words = Float32Array.from(problem.flatMap((point, i) => [...point, ...solved[i]]));
+    const skills = sampleWord('SKILLS', count);
+    const applied = sampleWord('APPLIED', count);
+    const words = Float32Array.from(skills.flatMap((point, i) => [...point, ...applied[i]]));
     geometry.setAttribute('aWords', new BufferAttribute(words, 4));
     streakGeometry.setAttribute('aWords', new BufferAttribute(Float32Array.from(pairs.flatMap((i) => [...words.subarray((i >> 1) * 4, (i >> 1) * 4 + 4)])), 4));
   };

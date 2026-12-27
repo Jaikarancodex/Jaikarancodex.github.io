@@ -1,4 +1,4 @@
-// One particle set, nine arrangements: raw cloud, PROBLEM, collect, partitions, layers, gate, network, deliver, SOLVED.
+// One particle set, nine arrangements: raw cloud, SKILLS, collect, partitions, layers, gate, network, deliver, APPLIED.
 uniform float uTime, uState, uNoise, uSize;
 uniform vec2 uPointer, uOffset, uSwirlCenter;
 uniform float uScale, uSwirl, uSwirlScale;
@@ -8,7 +8,7 @@ uniform float uTrail, uStateStep, uScrollStep;
 uniform vec3 uBlast[3];
 attribute float aTail;
 attribute vec4 aSeed;
-// Where this particle sits in PROBLEM (xy) and in SOLVED (zw)
+// Where this particle sits in SKILLS (xy) and in APPLIED (zw)
 attribute vec4 aWords;
 // Word width, height and vertical position
 uniform vec3 uWord;

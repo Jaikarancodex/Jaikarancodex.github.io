@@ -4,7 +4,7 @@ Personal portfolio of Jaikaran, Data Engineer.
 
 **Live:** https://jaikarancodex.github.io
 
-Thousands of particles start as scattered "raw data" and organize themselves as you scroll through the page. The skills section follows one problem from the word PROBLEM to SOLVED, with each skill doing its part. Visitors can also send their own messy record through a small working pipeline, crash it, and watch it recover from its last checkpoint. Clicking anywhere breaks nearby headings, which then rebuild.
+Thousands of particles start as scattered "raw data" and organize themselves as you scroll through the page. The skills section goes from the word SKILLS to APPLIED, showing where each skill is used along the way. Visitors can also send their own messy record through a small working pipeline, crash it, and watch it recover from its last checkpoint. Clicking anywhere breaks nearby headings, which then rebuild.
 
 ## Built with
 
