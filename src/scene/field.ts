@@ -1,6 +1,6 @@
 import {
-  BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Points, Scene,
-  ShaderMaterial, Vector2, WebGLRenderer,
+  BufferAttribute, BufferGeometry, Color, LineSegments, PerspectiveCamera, Points, Scene,
+  ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import type { Backdrop } from './backdrop';
 import vertexShader from './field.vert.glsl?raw';
@@ -26,6 +26,8 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
   geometry.setAttribute('aSeed', new BufferAttribute(seeds, 4));
   geometry.setAttribute('aIndex', new BufferAttribute(Float32Array.from({ length: count }, (_, i) => i), 1));
 
+  geometry.setAttribute('aTail', new BufferAttribute(new Float32Array(count), 1));
+
   const uniforms = {
     uTime: { value: 0 },
     uState: { value: 0 },
@@ -38,6 +40,11 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
     uSwirl: { value: 1 },
     uSwirlCenter: { value: new Vector2() },
     uSwirlScale: { value: 1 },
+    uTrail: { value: 0 },
+    uStateStep: { value: 0 },
+    uScrollStep: { value: 0 },
+    uStreak: { value: 0 },
+    uBlast: { value: [new Vector3(0, 0, -99), new Vector3(0, 0, -99), new Vector3(0, 0, -99)] },
     uPointer: { value: new Vector2(99, 99) },
     uColor: { value: new Color('#ece8df').convertLinearToSRGB() },
     uAccent: { value: new Color('#ff4a36').convertLinearToSRGB() },
@@ -45,7 +52,21 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false });
   const points = new Points(geometry, material);
   points.frustumCulled = false;
-  const scene = new Scene().add(points);
+
+  // The same particles again as short lines, which stretch with speed
+  const streakGeometry = new BufferGeometry();
+  const pairs = Array.from({ length: Math.floor(count * 0.7) * 2 }, (_, i) => i);
+  streakGeometry.setAttribute('position', new BufferAttribute(new Float32Array(pairs.length * 3), 3));
+  streakGeometry.setAttribute('aSeed', new BufferAttribute(Float32Array.from(pairs.flatMap((i) => [...seeds.subarray((i >> 1) * 4, (i >> 1) * 4 + 4)])), 4));
+  streakGeometry.setAttribute('aIndex', new BufferAttribute(Float32Array.from(pairs, (i) => i >> 1), 1));
+  streakGeometry.setAttribute('aTail', new BufferAttribute(Float32Array.from(pairs, (i) => i & 1), 1));
+  const streakStrength = { value: 0 };
+  const streaks = new LineSegments(streakGeometry, new ShaderMaterial({
+    vertexShader, fragmentShader, transparent: true, depthWrite: false, uniforms: { ...uniforms, uStreak: streakStrength },
+  }));
+  streaks.frustumCulled = false;
+
+  const scene = new Scene().add(points, streaks);
   const camera = new PerspectiveCamera(45, 1, 0.1, 60);
   camera.position.z = CAMERA_Z;
 
@@ -63,7 +84,7 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
     uniforms.uOffset.value.set(wide ? halfHeight * camera.aspect * 0.42 : 0, wide ? 0 : 1.9);
     uniforms.uScale.value = wide ? 0.95 : Math.max(0.42, camera.aspect);
     // On tall screens the vortex fills whatever gap is left between the buttons and the name
-    const top = document.querySelector('.actions')!.getBoundingClientRect().bottom + scrollY;
+    const top = document.querySelector('.hero-copy')!.getBoundingClientRect().bottom + scrollY;
     const gap = document.querySelector('.name')!.getBoundingClientRect().top + scrollY - top;
     const unit = (halfHeight * 2) / innerHeight;
     uniforms.uSwirlScale.value = wide ? 0.95 : Math.min(uniforms.uScale.value, (gap * unit) / 9);
@@ -74,15 +95,24 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
   resize();
   addEventListener('resize', resize);
   document.fonts.ready.then(resize);
+  const toScene = (x: number, y: number): [number, number] => [
+    ((x / innerWidth) * 2 - 1) * halfHeight * camera.aspect,
+    -((y / innerHeight) * 2 - 1) * halfHeight,
+  ];
   addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    pointer.set(
-      ((event.clientX / innerWidth) * 2 - 1) * halfHeight * camera.aspect,
-      -((event.clientY / innerHeight) * 2 - 1) * halfHeight,
-    );
+    pointer.set(...toScene(event.clientX, event.clientY));
   }, { passive: true });
 
+  let nextBlast = 0;
+  let lastBlast = -99;
+  backdrop.blast = (x, y) => {
+    lastBlast = uniforms.uTime.value;
+    uniforms.uBlast.value[nextBlast++ % 3].set(...toScene(x, y), lastBlast);
+  };
+
   const { state } = backdrop;
+  let shape = state.shape;
   backdrop.render = (time) => {
     uniforms.uTime.value = time;
     uniforms.uState.value = state.shape;
@@ -90,6 +120,17 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
     uniforms.uSwirl.value = state.swirl;
     uniforms.uAlpha.value = state.alpha;
     uniforms.uPointer.value.lerp(pointer, 0.12);
+
+    // Streaks cover the last few frames of movement and vanish when things are calm
+    const shapeStep = Math.max(-0.12, Math.min(0.12, (state.shape - shape) * 3));
+    shape = state.shape;
+    const scroll = Math.max(-1.6, Math.min(1.6, state.scroll * 0.02));
+    const shock = Math.max(0, 1 - (time - lastBlast) / 1.6);
+    uniforms.uStateStep.value = shapeStep;
+    uniforms.uScrollStep.value = scroll;
+    uniforms.uTrail.value = 0.07 * shock;
+    streakStrength.value = Math.min(0.75, Math.abs(shapeStep) * 14 + Math.abs(scroll) * 0.9 + shock);
+    streaks.visible = streakStrength.value > 0.03;
     renderer.render(scene, camera);
   };
 }

@@ -1,3 +1,5 @@
+import { shatterHeading } from '../shatter';
+import { crash, type Block } from './crash';
 import { GATES, KINDS, Simulation, type Row } from './simulation';
 
 const INK = '#10130f';
@@ -112,6 +114,39 @@ export function setupFlow(section: HTMLElement, animate: boolean): void {
     for (const { key, element } of counters) element.textContent = String(simulation[key]);
   }
 
+  /** Everything on the canvas as loose blocks, ready to be thrown */
+  function debris(): Block[] {
+    const unit = vertical ? 8 : Math.max(9, width / 125);
+    const blocks: Block[] = simulation.rows.map((row) => {
+      const [x, y] = place(row.along, row.across);
+      const color = row.bad ? RED : row.along > GATES[1] ? KIND_COLORS[row.kind] : BONE;
+      return { x, y, width: unit * 1.2, height: unit, angle: row.mess * row.seed * 6, color };
+    });
+    for (const gate of GATES) {
+      for (let i = 0; i < 14; i++) {
+        const [x, y] = place(gate, ((i + 0.5) / 14) * 2 - 1);
+        const length = ((vertical ? width * 0.48 : height * 0.74) / 14) * 1.02;
+        blocks.push({ x, y, width: vertical ? length : 4, height: vertical ? 4 : length, angle: 0, color: BONE });
+      }
+    }
+    const thick = vertical ? width * 0.1 : height * 0.17;
+    KINDS.forEach((_, kind) => {
+      const [x, y] = place(GATES[2], (kind - 1) * 0.6);
+      const length = simulation.bars[kind] * (1 - GATES[2] - 0.045) * (vertical ? height : width);
+      const across = 3;
+      const along = Math.ceil(length / (thick / across));
+      const side = thick / across;
+      for (let a = 0; a < along; a++) {
+        for (let b = 0; b < across; b++) {
+          const u = (a + 0.5) * side;
+          const v = (b + 0.5) * side - thick / 2;
+          blocks.push({ x: vertical ? x + v : x + u, y: vertical ? y + u : y + v, width: side, height: side, angle: 0, color: KIND_COLORS[kind] });
+        }
+      }
+    });
+    return blocks;
+  }
+
   // Start with the stream already flowing
   for (let i = 0; i < 600; i++) simulation.step(1 / 30);
   resize();
@@ -144,6 +179,32 @@ export function setupFlow(section: HTMLElement, animate: boolean): void {
     watch();
     status.textContent = 'The source is sending broken records. They are set aside, so the chart stays correct.';
   });
+  const heading = shatterHeading(section.querySelector('h2')!, 9, 4);
+  const controls = section.querySelector<HTMLElement>('.flow-controls')!;
+  let down = false;
+  section.querySelector('[data-crash]')!.addEventListener('click', () => {
+    if (down) return;
+    down = true;
+    controls.inert = true;
+    heading.setMoving(true);
+    watch();
+    status.textContent = 'The cluster is down. Everything in memory is gone.';
+    crash({
+      canvas,
+      blocks: debris(),
+      elements: [
+        ...heading.shards,
+        ...section.querySelectorAll<HTMLElement>('.flow-intro, .flow-steps li, .flow-counts > span, .flow-actions > *'),
+      ],
+      onRestore: () => { status.textContent = 'Restoring from the last checkpoint.'; },
+      onDone: () => {
+        down = false;
+        controls.inert = false;
+        heading.setMoving(false);
+        status.textContent = `Recovered. ${simulation.rows.length} records were in flight and none were lost.`;
+      },
+    });
+  });
   simulation.onVisitorRow = (row) => {
     status.textContent = row.bad
       ? `“${row.text}” had nothing usable in it, so it was set aside.`
@@ -153,9 +214,12 @@ export function setupFlow(section: HTMLElement, animate: boolean): void {
   let last = 0;
   let frame = 0;
   const tick = (now: number) => {
-    simulation.step(Math.min(0.05, (now - last) / 1000));
+    // The simulation stands still while the cluster is down
+    if (!down) {
+      simulation.step(Math.min(0.05, (now - last) / 1000));
+      render();
+    }
     last = now;
-    render();
     frame = requestAnimationFrame(tick);
   };
   new IntersectionObserver(([entry]) => {

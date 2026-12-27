@@ -8,10 +8,14 @@ export interface Backdrop {
     alpha: number;
     /** 1 pulls the raw cloud into a vortex, 0 lets it scatter */
     swirl: number;
+    /** Scroll speed in pixels per frame, for motion blur */
+    scroll: number;
   };
   visible: boolean;
   /** Set once the 3D code has loaded */
   render?: (time: number) => void;
+  /** Sends a shockwave through the particles from a point on screen */
+  blast?: (x: number, y: number) => void;
 }
 
-export const backdrop: Backdrop = { state: { shape: 0, noise: 0.3, alpha: 0.85, swirl: 1 }, visible: true };
+export const backdrop: Backdrop = { state: { shape: 0, noise: 0.3, alpha: 0.85, swirl: 1, scroll: 0 }, visible: true };
