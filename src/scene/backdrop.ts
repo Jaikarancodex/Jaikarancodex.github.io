@@ -1,7 +1,7 @@
 /** Shared between the scroll animations, which set the values, and the 3D scene, which draws them. */
 export interface Backdrop {
   state: {
-    /** 0 raw cloud, 1 stream, 2 lattice, 3 layers, 4 globe */
+    /** 0 raw cloud, 1 stream, 2 lattice, 3 orbits, 4 layers, 5 globe, 6 network */
     shape: number;
     /** Share of particles shown as "dirty" red records */
     noise: number;

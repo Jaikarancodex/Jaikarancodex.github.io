@@ -4,7 +4,7 @@ Personal portfolio of Jaikaran, Data Engineer.
 
 **Live:** https://jaikarancodex.github.io
 
-Thousands of particles start as scattered "raw data" and organize themselves as you scroll through the page.
+Thousands of particles start as scattered "raw data" and organize themselves as you scroll through the page. Visitors can also send their own messy record through a small working pipeline.
 
 ## Built with
 
@@ -19,6 +19,8 @@ src/
   main.ts                Entry point
   motion.ts              Scroll animations
   name.ts                Stretching name in the hero
+  portrait.ts            Portrait that assembles from data tiles
+  flow/                  Interactive data pipeline
   art.ts                 Drawings for the interest panels
   contact.ts             Email link and contact form
   styles.css             Theme, layout and responsive rules

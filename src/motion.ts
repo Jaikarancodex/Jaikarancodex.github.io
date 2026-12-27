@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { setupPortrait } from './portrait';
 import type { Backdrop } from './scene/backdrop';
 
 const all = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = document) =>
@@ -32,7 +33,7 @@ export function setupMotion(backdrop: Backdrop, letters: HTMLElement[]): void {
 
   // The canvas is hidden behind solid panels from here on, so stop drawing it
   ScrollTrigger.create({
-    trigger: '.interests',
+    trigger: '.flow',
     start: 'top top',
     end: 'max',
     onToggle: ({ isActive }) => { backdrop.visible = !isActive; },
@@ -50,6 +51,8 @@ function intro(letters: HTMLElement[]): void {
 function hero(state: { alpha: number }): void {
   const scroll = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.name', { yPercent: -35, ease: 'none', scrollTrigger: scroll });
+  const dissolve = setupPortrait(document.querySelector('.portrait')!);
+  ScrollTrigger.create({ trigger: '.hero', start: '15% top', end: '95% top', onUpdate: ({ progress }) => dissolve(progress) });
   gsap.to('.portrait', { yPercent: 18, ease: 'none', scrollTrigger: scroll });
   gsap.fromTo(state, { alpha: 0.85 }, { alpha: 0.3, ease: 'none', scrollTrigger: scroll });
 }
@@ -87,7 +90,7 @@ function pipeline(state: { shape: number; noise: number; alpha: number }): void 
     if (i > 0) {
       const at = i - 0.22;
       timeline
-        .fromTo(state, { shape: i, noise: 0.2 - (i - 1) * 0.066 }, { shape: i + 1, noise: Math.max(0, 0.2 - i * 0.066), duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
+        .fromTo(state, { shape: i, noise: 0.2 - (i - 1) * 0.04 }, { shape: i + 1, noise: Math.max(0, 0.2 - i * 0.04), duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
         .fromTo(title, { yPercent: 110 }, { yPercent: 0, duration: 0.3 }, at)
         .fromTo(skills, { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.25, stagger: 0.04 }, at + 0.05);
     }

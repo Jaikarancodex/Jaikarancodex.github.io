@@ -57,21 +57,82 @@
         <h2 class="label">Technical skills</h2>
         <article class="stage">
           <h3>Write</h3>
-          <ul><li>Python</li><li>SQL</li></ul>
+          <ul>
+            <li>Python <small>Scripts, transformations and automation</small></li>
+            <li>SQL <small>Querying and shaping tables</small></li>
+            <li>FastAPI <small>Serving data through APIs</small></li>
+          </ul>
         </article>
         <article class="stage">
           <h3>Process</h3>
-          <ul><li>PySpark</li><li>Apache Spark</li></ul>
+          <ul>
+            <li>Apache Spark <small>Processing large data across many machines</small></li>
+            <li>PySpark <small>Using Spark from Python</small></li>
+          </ul>
+        </article>
+        <article class="stage">
+          <h3>Schedule</h3>
+          <ul>
+            <li>Airflow <small>Running tasks in the right order, on time</small></li>
+            <li>Azure Data Factory <small>Moving data between systems</small></li>
+            <li>Lakeflow <small>Pipelines and jobs inside Databricks</small></li>
+          </ul>
         </article>
         <article class="stage">
           <h3>Build</h3>
-          <ul><li>Databricks</li><li>Azure Databricks</li><li>Lakeflow</li></ul>
+          <ul>
+            <li>Databricks <small>One platform for data and AI work</small></li>
+            <li>Azure Databricks <small>Databricks as a service on Azure</small></li>
+            <li>Microsoft Azure <small>Cloud storage and computing</small></li>
+          </ul>
         </article>
         <article class="stage">
           <h3>Govern</h3>
-          <ul><li>Unity Catalog</li><li>Git</li><li>GitHub</li></ul>
+          <ul>
+            <li>Unity Catalog <small>Who can use which data, and where it came from</small></li>
+            <li>Git and GitHub <small>Tracking and reviewing every change</small></li>
+          </ul>
+        </article>
+        <article class="stage">
+          <h3>Explore</h3>
+          <ul>
+            <li>Hugging Face <small>Open models and datasets</small></li>
+            <li>PyTorch <small>Building and training models</small></li>
+            <li>TensorFlow <small>Machine learning models</small></li>
+          </ul>
         </article>
         <div class="rail" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <section class="flow" id="pipeline" data-tone="bone">
+      <h2>Run a pipeline</h2>
+      <p class="flow-intro">This is what data engineering does, in miniature. <span hidden>Type something messy, send it in, and follow it to the chart.</span></p>
+      <div class="flow-view">
+        <ol class="flow-steps">
+          <li><b>Collect</b> <span>Records arrive in every shape.</span></li>
+          <li><b>Clean</b> <span>Broken ones are set aside. The rest are made consistent.</span></li>
+          <li><b>Group</b> <span>Similar records are brought together.</span></li>
+          <li><b>Serve</b> <span>A chart of the last 30 seconds.</span></li>
+        </ol>
+        <canvas role="img" aria-label="Animated data pipeline: records are collected, cleaned, grouped and counted in a chart"></canvas>
+      </div>
+      <p class="flow-counts">
+        <span><b data-count="received">0</b> received</span>
+        <span><b data-count="passed">0</b> counted</span>
+        <span><b data-count="aside">0</b> set aside</span>
+        <span><b data-count="workers">4</b> workers</span>
+      </p>
+      <div class="flow-controls" hidden>
+        <div class="flow-actions">
+          <form>
+            <label>Your record <input name="record" type="text" value="  hELLo   dAtA!! " maxlength="24" autocomplete="off" spellcheck="false"></label>
+            <button class="btn solid" type="submit">Send it</button>
+          </form>
+          <button class="btn" type="button" data-burst>Send a burst</button>
+          <button class="btn" type="button" data-break>Break the source</button>
+        </div>
+        <p data-status role="status">A simulation with made-up records. What you type stays in your browser.</p>
       </div>
     </section>
 

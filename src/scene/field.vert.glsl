@@ -1,4 +1,4 @@
-// One particle set, five arrangements: raw cloud, stream, lattice, layers, globe.
+// One particle set, seven arrangements: raw cloud, stream, lattice, orbits, layers, globe, network.
 uniform float uTime, uState, uNoise, uSize, uCount;
 uniform vec2 uPointer, uOffset;
 uniform float uScale;
@@ -42,12 +42,41 @@ vec3 globe() {
   p.xy *= rot(.35);
   return p;
 }
+vec3 orbits() {
+  float ring = floor(aSeed.y * 4.);
+  float a = aSeed.x * 6.28318 + uTime * (.25 + ring * .08);
+  float tube = aSeed.z * 6.28318;
+  float r = 1.7 + ring * .75 + cos(tube) * .16;
+  vec3 p = vec3(cos(a) * r, sin(a) * r, sin(tube) * .16);
+  p.yz *= rot(1.1 + ring * .5);
+  p.xy *= rot(ring * .7);
+  p.xz *= rot(uTime * .12);
+  return p;
+}
+vec3 node(float column, float pick) {
+  float n = column < .5 || column > 3.5 ? 4. : 7.;
+  float i = floor(pick * n);
+  return vec3((column - 2.) * 1.9, (i - (n - 1.) * .5) * 1.05, sin(i * 2.4 + column * 1.7) * 1.3);
+}
+vec3 network() {
+  float column = floor(aSeed.x * 4.);
+  float along = fract(aSeed.z * 9. + uTime * .12);
+  vec3 p = mix(node(column, fract(aSeed.y * 7.)), node(column + 1., fract(aSeed.y * 53.)), along);
+  if (aSeed.x * 4. - column > .72) {
+    float a = aSeed.z * 6.28318, y = fract(aSeed.y * 31.) * 2. - 1.;
+    p = node(floor(aSeed.w * 5.), fract(aSeed.y * 7.)) + vec3(cos(a) * sqrt(1. - y * y), y, sin(a) * sqrt(1. - y * y)) * .24;
+  }
+  p.xz *= rot(sin(uTime * .2) * .5);
+  return p;
+}
 vec3 shape(float i) {
   if (i < .5) return cloud();
   if (i < 1.5) return stream();
   if (i < 2.5) return lattice();
-  if (i < 3.5) return layers();
-  return globe();
+  if (i < 3.5) return orbits();
+  if (i < 4.5) return layers();
+  if (i < 5.5) return globe();
+  return network();
 }
 
 void main() {
@@ -56,7 +85,7 @@ void main() {
   float t = clamp(fract(uState) * 1.6 - aSeed.w * .6, 0., 1.);
   t = t * t * (3. - 2. * t);
   vec3 a = shape(from);
-  vec3 b = shape(min(from + 1., 4.));
+  vec3 b = shape(min(from + 1., 6.));
   vec3 p = mix(a, b, t);
   p += sin(aSeed.xyz * 60. + t * 5.) * sin(t * 3.14159) * 1.1;
 
@@ -72,5 +101,8 @@ void main() {
   gl_Position = projectionMatrix * mv;
   vNoise = step(aSeed.w, uNoise);
   vDepth = smoothstep(22., 7., -mv.z);
+  // On wide screens, dim the side where the skills text sits
+  float textSide = structured * step(.01, uOffset.x) * smoothstep(-.1, -.5, gl_Position.x / gl_Position.w);
+  vDepth *= 1. - .85 * textSide;
   gl_PointSize = uSize * (1. + vNoise * .7 + push) * (12. / -mv.z);
 }

@@ -21,7 +21,7 @@ body {
   overflow-x: clip;
 }
 a { color: inherit; }
-ul { list-style: none; }
+ul, ol { list-style: none; }
 img, svg, canvas { display: block; }
 h1, h2, h3 { line-height: .9; text-wrap: balance; }
 ::selection { background: var(--red); color: var(--ink); }
@@ -77,7 +77,9 @@ h1, h2, h3 { line-height: .9; text-wrap: balance; }
   align-self: end; height: min(72svh, 46vw); aspect-ratio: 4 / 5; overflow: hidden;
   margin: 5rem calc(var(--gutter) + 5vw) -9vw 0;
 }
-.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait { position: relative; }
+.portrait img, .portrait canvas { width: 100%; height: 100%; object-fit: cover; }
+.portrait canvas { position: absolute; inset: 0; }
 .name {
   grid-column: 1 / -1; z-index: 1; padding-inline: var(--gutter);
   font-size: 17vw; font-weight: 800; font-stretch: 92%; line-height: .8;
@@ -97,8 +99,9 @@ h1, h2, h3 { line-height: .9; text-wrap: balance; }
 .stage { margin-top: 4rem; }
 .stage h3 { font-size: clamp(4rem, 15vw, 17rem); font-weight: 800; font-stretch: 75%; letter-spacing: -.03em; }
 .stage ul { margin-top: 1rem; font-size: clamp(1.6rem, 3.2vw, 3.6rem); font-weight: 500; line-height: 1.12; letter-spacing: -.02em; }
+.stage li small { display: block; margin: .1rem 0 .7rem; font-size: clamp(1rem, 1.25vw, 1.3rem); font-weight: 400; line-height: 1.3; letter-spacing: 0; color: rgb(236 232 223 / .75); }
 .rail { display: none; }
-.motion .pipeline { height: 480vh; }
+.motion .pipeline { height: 680vh; }
 .motion .pipeline-view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 .motion .stage { position: absolute; inset: auto var(--gutter) 13vh; margin: 0; display: flex; flex-direction: column-reverse; }
 .motion .stage h3 { overflow: clip; padding-block: .06em; }
@@ -106,6 +109,28 @@ h1, h2, h3 { line-height: .9; text-wrap: balance; }
 .motion .stage ul { margin: 0 0 1.2rem; }
 .motion .rail { display: block; position: absolute; inset: auto var(--gutter) 5vh; height: 3px; background: rgb(236 232 223 / .2); }
 .rail i { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; }
+
+/* Interactive pipeline */
+.flow { position: relative; padding: 7rem var(--gutter) 5rem; background: var(--ink); }
+.flow h2 { font-size: clamp(3.2rem, 9.2vw, 11rem); font-weight: 800; font-stretch: 82%; letter-spacing: -.035em; }
+.flow-intro { margin-top: 1.4rem; max-width: 34em; font-size: clamp(1.15rem, 1.6vw, 1.7rem); font-weight: 500; line-height: 1.3; }
+.flow-view { position: relative; margin-top: 3.5rem; }
+.flow-view canvas { width: 100%; height: clamp(300px, 48vh, 560px); }
+.flow-steps { display: grid; grid-template-columns: 26fr 26fr 24fr 24fr; }
+.flow-steps li { padding: 0 1.4rem 1.2rem 0; line-height: 1.3; }
+.flow-steps b { display: block; font-size: clamp(1.3rem, 1.9vw, 2rem); font-weight: 700; letter-spacing: -.015em; }
+.flow-steps span { font-size: 1rem; color: rgb(236 232 223 / .75); }
+.flow-counts { display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; margin-top: 1.4rem; font-weight: 500; }
+.flow-counts b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.flow-controls { margin-top: 2.4rem; padding-top: 1.8rem; border-top: 2px solid; }
+.flow-actions { display: flex; flex-wrap: wrap; gap: 1.2rem .7rem; align-items: end; }
+.flow form { display: flex; flex: 1 1 24rem; gap: .7rem; align-items: end; }
+.flow label { flex: 1; }
+.flow input { border-color: var(--bone); color: var(--bone); font-size: 1.3rem; }
+.flow input:focus { box-shadow: 0 3px 0 var(--bone); }
+.flow form .btn.solid { --fill: var(--red); color: var(--ink); }
+.flow form .btn.solid:hover { color: var(--red); }
+.flow [data-status] { min-height: 3em; margin-top: 1.2rem; font-weight: 500; }
 
 /* Interests */
 .panel {
@@ -159,10 +184,18 @@ footer { display: flex; justify-content: space-between; margin-top: 6rem; paddin
   .portrait { grid-row: 2; align-self: end; justify-self: end; height: min(100%, 110vw); max-width: calc(100vw - var(--gutter) * 2); margin: 1.4rem var(--gutter) -7vw; min-height: 0; }
   .name { grid-row: 3; padding-bottom: .1em; }
   .about { padding-block: 18vh 26vh; }
+  .stage li small { margin-bottom: .45rem; }
   .motion .stage { bottom: 14vh; }
   .panel { grid-template: auto 1fr auto / 1fr; gap: 1.5rem; }
   .panel svg { grid-area: 2 / 1; place-self: center; width: min(100%, 44svh); }
   .panel p { grid-row: 3; }
+}
+@media (max-width: 800px) {
+  .flow-view { height: 720px; }
+  .flow-view canvas { position: absolute; inset: 0; height: 100%; scroll-margin-top: 4.5rem; }
+  .flow-steps { grid-template: 26fr 26fr 24fr 24fr / 40%; height: 100%; }
+  .flow-steps li { padding: .5rem 0 0; }
+  .flow-steps span { display: block; margin-top: .2rem; font-size: .95rem; }
 }
 /* Phones held sideways */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -172,7 +205,8 @@ footer { display: flex; justify-content: space-between; margin-top: 6rem; paddin
   .tagline { font-size: 1.6rem; }
   .btn { padding: .6em 1.1em; font-size: .9rem; }
   .stage h3 { font-size: 6rem; }
-  .stage ul { font-size: 1.4rem; }
+  .stage ul { font-size: 1.1rem; }
+  .stage li small { display: none; }
   .panel { padding-top: 4rem; }
 }
 @media (prefers-reduced-motion: reduce) {

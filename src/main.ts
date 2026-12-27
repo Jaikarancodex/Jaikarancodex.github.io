@@ -1,6 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import { drawArt } from './art';
 import { setupContact } from './contact';
+import { setupFlow } from './flow';
 import { setupMotion } from './motion';
 import { setupName } from './name';
 import { backdrop } from './scene/backdrop';
@@ -9,6 +10,7 @@ const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 drawArt();
 setupContact();
+setupFlow(document.querySelector('.flow')!, motion);
 document.querySelector('[data-year]')!.textContent = String(new Date().getFullYear());
 
 const letters = setupName(document.querySelector('.name')!, motion);
