@@ -770,6 +770,7 @@ body {
 /* Fixes: smooth anchors, readable text, small screens */
 html{scroll-behavior:smooth;overflow-x:hidden;}
 .home-content h3 span{color:aqua;}
+.radial-bar .text{position:absolute;left:80%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;}
 section,.title,#services{scroll-margin-top:80px;}
 body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:-1;}
 .header{background:rgba(255,255,255,.85);}
@@ -790,6 +791,6 @@ body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-inde
     .contact-form form{top:0;}
     .radial-bars .radial-bar{width:100%;}
     .radial-bars .radial-bar svg,.radial-bar .percentage{left:50%;}
-    .radial-bar .text{text-align:center;position:absolute;width:100%;bottom:-12px;}
+    .radial-bar .text{left:50%;}
     .radial-bars .radial-bar{margin-bottom:30px;}
 }
