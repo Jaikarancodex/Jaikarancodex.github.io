@@ -90,7 +90,19 @@ function fillText(): void {
 
 function pipeline(state: { shape: number; noise: number; alpha: number }): void {
   const enter = { trigger: '.pipeline', start: 'top bottom', end: 'top top', scrub: true };
-  gsap.fromTo(state, { shape: 0, noise: 0.3 }, { shape: 1, noise: 0.2, ease: 'none', immediateRender: false, scrollTrigger: enter });
+  // The stages lag slightly behind the scroll, so they keep their own values. Otherwise a jump
+  // to the top would let them overwrite the opening arrangement after it was restored.
+  const staged = { shape: 1, noise: 0.2 };
+  let entered = 0;
+  const arrange = () => {
+    state.shape = entered < 1 ? entered : staged.shape;
+    state.noise = entered < 1 ? 0.3 - entered * 0.1 : staged.noise;
+  };
+  ScrollTrigger.create({
+    ...enter,
+    onUpdate: ({ progress }) => { entered = progress; arrange(); },
+    onRefresh: ({ progress }) => { entered = progress; arrange(); },
+  });
   gsap.fromTo(state, { alpha: 0.3 }, { alpha: 1, ease: 'none', immediateRender: false, scrollTrigger: { ...enter } });
 
   const stages = all('.stage');
@@ -103,7 +115,7 @@ function pipeline(state: { shape: number; noise: number; alpha: number }): void 
   });
   const timeline: gsap.core.Timeline = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
-    onUpdate: () => showTitles(),
+    onUpdate: () => { showTitles(); arrange(); },
     scrollTrigger: { trigger: '.pipeline', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
   });
   timeline.fromTo('.rail i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: stages.length }, 0);
@@ -114,7 +126,7 @@ function pipeline(state: { shape: number; noise: number; alpha: number }): void 
     if (i > 0) {
       const at = i - 0.22;
       timeline
-        .fromTo(state, { shape: i, noise: 0.2 - (i - 1) * 0.04 }, { shape: i + 1, noise: Math.max(0, 0.2 - i * 0.04), duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
+        .fromTo(staged, { shape: i, noise: 0.2 - (i - 1) * 0.04 }, { shape: i + 1, noise: Math.max(0, 0.2 - i * 0.04), duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
         .fromTo(shards, {
           x: (n: number) => (n % 2 ? 1 : -1) * random(0.1, 0.45) * innerWidth,
           y: () => random(-0.35, 0.1) * innerHeight,
