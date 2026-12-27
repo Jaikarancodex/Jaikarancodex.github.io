@@ -3,6 +3,7 @@ import {
   ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import type { Backdrop } from './backdrop';
+import { sampleWord } from './words';
 import vertexShader from './field.vert.glsl?raw';
 import fragmentShader from './field.frag.glsl?raw';
 
@@ -24,7 +25,6 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(count * 3), 3));
   geometry.setAttribute('aSeed', new BufferAttribute(seeds, 4));
-  geometry.setAttribute('aIndex', new BufferAttribute(Float32Array.from({ length: count }, (_, i) => i), 1));
 
   geometry.setAttribute('aTail', new BufferAttribute(new Float32Array(count), 1));
 
@@ -35,7 +35,7 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
     uAlpha: { value: 1 },
     uSize: { value: 1 },
     uScale: { value: 1 },
-    uCount: { value: count },
+    uWord: { value: new Vector3(1, 1, 0) },
     uOffset: { value: new Vector2() },
     uSwirl: { value: 1 },
     uSwirlCenter: { value: new Vector2() },
@@ -58,13 +58,23 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
   const pairs = Array.from({ length: Math.floor(count * 0.7) * 2 }, (_, i) => i);
   streakGeometry.setAttribute('position', new BufferAttribute(new Float32Array(pairs.length * 3), 3));
   streakGeometry.setAttribute('aSeed', new BufferAttribute(Float32Array.from(pairs.flatMap((i) => [...seeds.subarray((i >> 1) * 4, (i >> 1) * 4 + 4)])), 4));
-  streakGeometry.setAttribute('aIndex', new BufferAttribute(Float32Array.from(pairs, (i) => i >> 1), 1));
   streakGeometry.setAttribute('aTail', new BufferAttribute(Float32Array.from(pairs, (i) => i & 1), 1));
   const streakStrength = { value: 0 };
   const streaks = new LineSegments(streakGeometry, new ShaderMaterial({
     vertexShader, fragmentShader, transparent: true, depthWrite: false, uniforms: { ...uniforms, uStreak: streakStrength },
   }));
   streaks.frustumCulled = false;
+
+  // The two words are measured from the real typeface, so they wait for it to load
+  const setWords = () => {
+    const problem = sampleWord('PROBLEM', count);
+    const solved = sampleWord('SOLVED', count);
+    const words = Float32Array.from(problem.flatMap((point, i) => [...point, ...solved[i]]));
+    geometry.setAttribute('aWords', new BufferAttribute(words, 4));
+    streakGeometry.setAttribute('aWords', new BufferAttribute(Float32Array.from(pairs.flatMap((i) => [...words.subarray((i >> 1) * 4, (i >> 1) * 4 + 4)])), 4));
+  };
+  setWords();
+  document.fonts.load('800 100px "Archivo Variable"').then(setWords);
 
   const scene = new Scene().add(points, streaks);
   const camera = new PerspectiveCamera(45, 1, 0.1, 60);
@@ -83,6 +93,9 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
     // Shapes sit beside the text on wide screens and above it on tall ones
     uniforms.uOffset.value.set(wide ? halfHeight * camera.aspect * 0.42 : 0, wide ? 0 : 1.9);
     uniforms.uScale.value = wide ? 0.95 : Math.max(0.42, camera.aspect);
+    // The words span the screen, and stand taller where it is narrow
+    const across = halfHeight * camera.aspect * 0.86;
+    uniforms.uWord.value.set(across, across * (wide ? 1.35 : 2.6), wide ? 0.9 : 1.2);
     // On tall screens the vortex fills whatever gap is left between the buttons and the name
     const top = document.querySelector('.hero-copy')!.getBoundingClientRect().bottom + scrollY;
     const gap = document.querySelector('.name')!.getBoundingClientRect().top + scrollY - top;
@@ -113,10 +126,13 @@ export function createField(canvas: HTMLCanvasElement, backdrop: Backdrop): void
 
   const { state } = backdrop;
   let shape = state.shape;
+  const bone = uniforms.uColor.value.clone();
+  const leaf = new Color('#b4c79a').convertLinearToSRGB();
   backdrop.render = (time) => {
     uniforms.uTime.value = time;
     uniforms.uState.value = state.shape;
     uniforms.uNoise.value = state.noise;
+    uniforms.uColor.value.lerpColors(bone, leaf, Math.max(0, state.shape - 7));
     uniforms.uSwirl.value = state.swirl;
     uniforms.uAlpha.value = state.alpha;
     uniforms.uPointer.value.lerp(pointer, 0.12);

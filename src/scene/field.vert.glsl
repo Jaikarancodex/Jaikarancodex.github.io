@@ -1,5 +1,5 @@
-// One particle set, seven arrangements: raw cloud, stream, lattice, orbits, layers, globe, network.
-uniform float uTime, uState, uNoise, uSize, uCount;
+// One particle set, nine arrangements: raw cloud, PROBLEM, collect, partitions, layers, gate, network, deliver, SOLVED.
+uniform float uTime, uState, uNoise, uSize;
 uniform vec2 uPointer, uOffset, uSwirlCenter;
 uniform float uScale, uSwirl, uSwirlScale;
 // Motion blur: streaks run from where a particle is (aTail 0) to where it was (aTail 1)
@@ -7,8 +7,11 @@ uniform float uTrail, uStateStep, uScrollStep;
 // Shockwaves: x, y and start time
 uniform vec3 uBlast[3];
 attribute float aTail;
-attribute float aIndex;
 attribute vec4 aSeed;
+// Where this particle sits in PROBLEM (xy) and in SOLVED (zw)
+attribute vec4 aWords;
+// Word width, height and vertical position
+uniform vec3 uWord;
 varying float vNoise;
 varying float vDepth;
 varying float vTail;
@@ -35,43 +38,82 @@ vec3 cloud() {
   if (member > 0.) p = mix(p, vortex(), smoothstep(0., 1., clamp(member * 1.5 - aSeed.y * .5, 0., 1.)));
   return p;
 }
-vec3 stream() {
-  float lane = floor(aSeed.y * 16.);
-  float x = mod(aSeed.x * 24. + T * (.6 + aSeed.w * .9), 24.) - 12.;
-  float y = (lane - 7.5) * .36 * (1. + .5 * sin(x * .3)) + sin(x * .45 + lane * .22 + T * .5) * .9;
-  return vec3(x, y, (aSeed.z - .5) * 1.2 + cos(x * .4 + lane * .4) * 1.4);
+// Three separate sources pour through pipes into one store
+vec3 collect() {
+  float source = floor(aSeed.y * 3.) - 1.;
+  float a = aSeed.z * 6.28318;
+  if (fract(aSeed.y * 3.) > .68) {
+    vec3 store = vec3(cos(a) * 1.25, (floor(fract(aSeed.x * 7.) * 9.) / 8. - .5) * 3.4, sin(a) * 1.25);
+    store.yz *= rot(-.35);
+    return store + vec3(3.3, 0., 0.);
+  }
+  float along = fract(aSeed.x + T * (.05 + aSeed.w * .05));
+  float join = smoothstep(.15, .85, along);
+  float tube = mix(.62, .2, join);
+  float wobble = (1. - join) * sin(along * 30. + aSeed.w * 40. + T) * .22;
+  return vec3(along * 6.3 - 3.7, source * mix(2.7, .55, join) + cos(a) * tube + wobble, sin(a) * tube);
 }
-vec3 lattice() {
-  vec3 p = (floor(aSeed.xyz * 13.) - 6.) * .52;
+// Data cut into eight partitions that split apart, get worked on and close up again
+vec3 partitions() {
+  vec3 cell = floor(aSeed.xyz * 12.) - 5.5;
+  vec3 block = sign(cell);
+  float beat = .5 - .5 * cos(T * 1.1);
+  vec3 p = cell * .39 + block * (.1 + beat * beat * .95);
   p.xz *= rot(T * .16);
   p.yz *= rot(.45);
   return p;
 }
+// Three tables, each tidier than the one above it
 vec3 layers() {
-  float layer = floor(aSeed.y * 5.);
-  vec3 p = vec3((floor(aSeed.x * 46.) / 45. - .5) * 7.4, 0., (floor(aSeed.z * 46.) / 45. - .5) * 7.4);
-  p.xz *= rot(.78 + sin(T * .15) * .25);
-  p.y = (layer - 2.) * 1.35 + sin(p.x * .8 + T + layer) * .1;
+  float sheet = floor(aSeed.y * 3.);
+  float column = floor(aSeed.x * 5.);
+  float row = floor(aSeed.z * 14.);
+  vec3 p = vec3((column + fract(aSeed.x * 5.) * .8 - 2.4) * 1.2, 0., (row - 6.5) * .4);
+  // The heading row is a solid band
+  if (row < 1.) p.z += (fract(aSeed.w * 17.) - .5) * .34;
+  float loose = sheet * .5;
+  p += loose * (fract(aSeed.wxz * 23.) - .5) * vec3(.3, .5, .5);
+  p.xz *= rot(.62 + sin(T * .3) * .18);
   p.yz *= rot(-.5);
+  p.y += (sheet - 1.) * 2.1 + sin(T * .8 + sheet) * .08;
+  return p * .92;
+}
+// A gate: clean records pass in tidy lines, dirty ones are turned away
+vec3 gate() {
+  float a = aSeed.y * 6.28318;
+  vec3 p;
+  if (aSeed.x < .5) {
+    float ring = floor(aSeed.x * 6.);
+    float turn = a + T * (ring == 1. ? -.3 : .22);
+    // Gaps make the turning visible, like a lock
+    turn = (floor(turn * 1.9099) + fract(turn * 1.9099) * .8) / 1.9099;
+    float r = 2.15 + ring * .5;
+    p = vec3(cos(aSeed.z * 6.28318) * .16, cos(turn) * r, sin(turn) * r);
+  } else {
+    float x = fract(aSeed.z + T * .06) * 11. - 5.5;
+    float lane = floor(aSeed.y * 7.) - 3.;
+    float loose = smoothstep(.2, -3., x);
+    p = vec3(x, lane * .3, (fract(aSeed.x * 40.) - .5) * .3);
+    p += loose * (aSeed.wxz - .5) * vec3(.6, 3.4, 3.);
+    if (aSeed.w < uNoise && x > -.4) p = vec3(-.4 - (x + .4) * .8, p.y - (x + .4) * .9, p.z);
+  }
+  p.xz *= rot(.75 + sin(T * .2) * .15);
   return p;
 }
-vec3 globe() {
-  float y = 1. - 2. * (aIndex + .5) / uCount;
-  float r = sqrt(1. - y * y), a = aIndex * 2.399963;
-  vec3 p = vec3(cos(a) * r, y, sin(a) * r) * 3.9;
-  p.xz *= rot(T * .14);
-  p.xy *= rot(.35);
-  return p;
-}
-vec3 orbits() {
-  float ring = floor(aSeed.y * 4.);
-  float a = aSeed.x * 6.28318 + T * (.25 + ring * .08);
-  float tube = aSeed.z * 6.28318;
-  float r = 1.7 + ring * .75 + cos(tube) * .16;
-  vec3 p = vec3(cos(a) * r, sin(a) * r, sin(tube) * .16);
-  p.yz *= rot(1.1 + ring * .5);
-  p.xy *= rot(ring * .7);
-  p.xz *= rot(T * .12);
+// Answers ripple out from the finished work
+vec3 deliver() {
+  float a = aSeed.y * 6.28318;
+  vec3 p;
+  if (aSeed.x < .3) {
+    float y = 1. - 2. * aSeed.z, r = sqrt(1. - y * y);
+    p = vec3(cos(a + T * .3) * r, y, sin(a + T * .3) * r) * (1.05 + .06 * sin(T * 3.));
+  } else {
+    float wave = fract(floor(aSeed.z * 6.) / 6. + T * .11);
+    float r = 1.2 + wave * 3.6;
+    p = vec3(cos(a) * r, sin(wave * 9. - T) * .12, sin(a) * r);
+  }
+  p.yz *= rot(-.62);
+  p.xy *= rot(.2);
   return p;
 }
 vec3 node(float column, float pick) {
@@ -90,31 +132,41 @@ vec3 network() {
   p.xz *= rot(sin(T * .2) * .5);
   return p;
 }
+float hash(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 word(vec2 at, float broken) {
+  vec3 p = vec3(at * uWord.xy, (aSeed.z - .5) * .5);
+  // Slices of the broken word keep slipping out of place, and some of it never sits still
+  float slice = floor(at.y * 60.);
+  float jolt = floor(T * 2.5);
+  p.x += broken * step(.74, hash(vec2(slice, jolt))) * (hash(vec2(jolt, slice)) - .5) * .9;
+  p += broken * step(aSeed.z, .1) * sin(T * .7 + aSeed.yxw * 50.) * vec3(1.1, 1.1, .8);
+  p.y += uWord.z;
+  return p;
+}
+vec3 place(vec3 p) { return p * uScale + vec3(uOffset, 0.); }
 vec3 shape(float i) {
   if (i < .5) return cloud();
-  if (i < 1.5) return stream();
-  if (i < 2.5) return lattice();
-  if (i < 3.5) return orbits();
-  if (i < 4.5) return layers();
-  if (i < 5.5) return globe();
-  return network();
+  if (i < 1.5) return word(aWords.xy, 1.);
+  if (i < 2.5) return place(collect());
+  if (i < 3.5) return place(partitions());
+  if (i < 4.5) return place(layers());
+  if (i < 5.5) return place(gate());
+  if (i < 6.5) return place(network());
+  if (i < 7.5) return place(deliver());
+  return word(aWords.zw, 0.);
 }
 
 void main() {
   T = uTime - aTail * uTrail;
-  float state = clamp(uState - aTail * uStateStep, 0., 6.);
+  float state = clamp(uState - aTail * uStateStep, 0., 8.);
   float from = floor(state);
   // Particles leave at slightly different moments, so shapes pour into each other
   float t = clamp(fract(state) * 1.6 - aSeed.w * .6, 0., 1.);
   t = t * t * (3. - 2. * t);
   vec3 a = shape(from);
-  vec3 b = shape(min(from + 1., 6.));
+  vec3 b = shape(min(from + 1., 8.));
   vec3 p = mix(a, b, t);
   p += sin(aSeed.xyz * 60. + t * 5.) * sin(t * 3.14159) * 1.1;
-
-  float structured = clamp(state, 0., 1.);
-  p *= mix(1., uScale, structured);
-  p.xy += uOffset * structured;
 
   vec2 away = p.xy - uPointer;
   float push = smoothstep(2.4, 0., length(away));
@@ -138,7 +190,11 @@ void main() {
   vNoise = step(aSeed.w, uNoise);
   vDepth = smoothstep(22., 7., -mv.z);
   // On wide screens, dim the side where the skills text sits
+  float structured = smoothstep(1.2, 2., state) * smoothstep(8., 7.4, state);
   float textSide = structured * step(.01, uOffset.x) * smoothstep(-.1, -.5, gl_Position.x / gl_Position.w);
   vDepth *= 1. - .85 * textSide;
-  gl_PointSize = uSize * (1. + vNoise * .7 + push) * (12. / -mv.z);
+  // The two words sit flat, so they need extra weight to read clearly
+  float asWord = smoothstep(.6, 1., state) * smoothstep(1.4, 1., state) + smoothstep(7.6, 8., state);
+  vDepth = mix(vDepth, 1., asWord);
+  gl_PointSize = uSize * (1. + asWord * .45 * (1. - vNoise)) * (1. + vNoise * .7 + push) * (12. / -mv.z);
 }

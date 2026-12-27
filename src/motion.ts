@@ -11,6 +11,9 @@ const { random } = gsap.utils;
 /** Fewer pieces on phones */
 const pieces = (many: number, few: number) => (innerWidth < 800 ? few : many);
 
+/** Share of red, broken data in each scene from PROBLEM to SOLVED */
+const NOISE = [0.85, 0.6, 0.35, 0.15, 0.08, 0.03, 0, 0];
+
 /** Every scroll-driven animation. Skipped entirely for visitors who prefer reduced motion. */
 export function setupMotion(backdrop: Backdrop, letters: HTMLElement[]): void {
   gsap.registerPlugin(ScrollTrigger);
@@ -29,7 +32,7 @@ export function setupMotion(backdrop: Backdrop, letters: HTMLElement[]): void {
   intro(letters);
   hero(state, letters);
   fillText();
-  pipeline(state);
+  pipeline(backdrop);
   panels();
   marquee(lenis);
   contact();
@@ -88,15 +91,16 @@ function fillText(): void {
   });
 }
 
-function pipeline(state: { shape: number; noise: number; alpha: number }): void {
+function pipeline(backdrop: Backdrop): void {
+  const { state } = backdrop;
   const enter = { trigger: '.pipeline', start: 'top bottom', end: 'top top', scrub: true };
   // The stages lag slightly behind the scroll, so they keep their own values. Otherwise a jump
   // to the top would let them overwrite the opening arrangement after it was restored.
-  const staged = { shape: 1, noise: 0.2 };
+  const staged = { shape: 1, noise: NOISE[0] };
   let entered = 0;
   const arrange = () => {
     state.shape = entered < 1 ? entered : staged.shape;
-    state.noise = entered < 1 ? 0.3 - entered * 0.1 : staged.noise;
+    state.noise = entered < 1 ? 0.3 + entered * (NOISE[0] - 0.3) : staged.noise;
   };
   ScrollTrigger.create({
     ...enter,
@@ -113,20 +117,30 @@ function pipeline(state: { shape: number; noise: number; alpha: number }): void 
     title.setMoving((i > 0 && at < 0.16) || (i < stages.length - 1 && at > 0.6));
     title.target.style.visibility = (i > 0 && at < -0.24) || (i < stages.length - 1 && at > 0.98) ? 'hidden' : 'visible';
   });
+  // Shockwaves mark the moment the data is split up, and the moment the problem is solved
+  let scene = 0;
+  const impact = () => {
+    const now = Math.round(timeline.time());
+    if (now === scene) return;
+    const wide = innerWidth > innerHeight;
+    if (now === 2 && scene === 1) backdrop.blast?.(innerWidth * (wide ? 0.71 : 0.5), innerHeight * (wide ? 0.5 : 0.32));
+    if (now === stages.length - 1 && entered === 1) backdrop.blast?.(innerWidth / 2, innerHeight * 0.42);
+    scene = now;
+  };
   const timeline: gsap.core.Timeline = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
-    onUpdate: () => { showTitles(); arrange(); },
+    onUpdate: () => { showTitles(); arrange(); impact(); },
     scrollTrigger: { trigger: '.pipeline', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
   });
   timeline.fromTo('.rail i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: stages.length }, 0);
 
   stages.forEach((stage, i) => {
     const { shards } = titles[i];
-    const skills = all('li', stage);
+    const skills = all('li, p', stage);
     if (i > 0) {
       const at = i - 0.22;
       timeline
-        .fromTo(staged, { shape: i, noise: 0.2 - (i - 1) * 0.04 }, { shape: i + 1, noise: Math.max(0, 0.2 - i * 0.04), duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
+        .fromTo(staged, { shape: i, noise: NOISE[i - 1] }, { shape: i + 1, noise: NOISE[i], duration: 0.5, ease: 'none', immediateRender: false }, i - 0.35)
         .fromTo(shards, {
           x: (n: number) => (n % 2 ? 1 : -1) * random(0.1, 0.45) * innerWidth,
           y: () => random(-0.35, 0.1) * innerHeight,

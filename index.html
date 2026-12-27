@@ -57,52 +57,64 @@
 
     <section class="pipeline" id="skills" data-tone="bone">
       <div class="pipeline-view">
-        <h2 class="label">Technical skills</h2>
+        <h2 class="label">Technical skills, working on one problem</h2>
+        <article class="stage bookend">
+          <h3>It starts as a mess</h3>
+          <p class="note">Data in every shape, and nobody can trust it. Here is how my skills fit together to fix that.</p>
+        </article>
         <article class="stage">
-          <h3>Write</h3>
+          <h3>Collect</h3>
           <ul>
-            <li>Python <small>Scripts, transformations and automation</small></li>
-            <li>SQL <small>Querying and shaping tables</small></li>
-            <li>FastAPI <small>Serving data through APIs</small></li>
+            <li>Azure Data Factory <small>Copies data in from each source</small></li>
+            <li>Airflow <small>Starts every step in the right order</small></li>
+            <li>Microsoft Azure <small>Keeps it all in cloud storage</small></li>
           </ul>
+          <p class="zone">Bringing the data in</p>
         </article>
         <article class="stage">
           <h3>Process</h3>
           <ul>
-            <li>Apache Spark <small>Processing large data across many machines</small></li>
-            <li>PySpark <small>Using Spark from Python</small></li>
+            <li>Databricks, Azure Databricks <small>One platform for the heavy work</small></li>
+            <li>Apache Spark, PySpark <small>Splits the work across many machines</small></li>
+            <li>Python <small>Handles the rules and the odd cases</small></li>
           </ul>
+          <p class="zone">Inside Databricks</p>
         </article>
         <article class="stage">
-          <h3>Schedule</h3>
+          <h3>Refine</h3>
           <ul>
-            <li>Airflow <small>Running tasks in the right order, on time</small></li>
-            <li>Azure Data Factory <small>Moving data between systems</small></li>
-            <li>Lakeflow <small>Pipelines and jobs inside Databricks</small></li>
+            <li>SQL <small>Shapes clean data into useful tables</small></li>
+            <li>Lakeflow <small>Runs the pipeline and keeps tables fresh</small></li>
           </ul>
+          <p class="zone">Inside Databricks</p>
         </article>
         <article class="stage">
-          <h3>Build</h3>
-          <ul>
-            <li>Databricks <small>One platform for data and AI work</small></li>
-            <li>Azure Databricks <small>Databricks as a service on Azure</small></li>
-            <li>Microsoft Azure <small>Cloud storage and computing</small></li>
-          </ul>
-        </article>
-        <article class="stage">
-          <h3>Govern</h3>
+          <h3>Protect</h3>
           <ul>
             <li>Unity Catalog <small>Who can use which data, and where it came from</small></li>
-            <li>Git and GitHub <small>Tracking and reviewing every change</small></li>
           </ul>
+          <p class="zone">Inside Databricks</p>
         </article>
         <article class="stage">
-          <h3>Explore</h3>
+          <h3>Learn</h3>
           <ul>
-            <li>Hugging Face <small>Open models and datasets</small></li>
+            <li>Hugging Face <small>Open models, ready to adapt</small></li>
             <li>PyTorch <small>Building and training models</small></li>
             <li>TensorFlow <small>Machine learning models</small></li>
           </ul>
+          <p class="zone">Beyond the platform</p>
+        </article>
+        <article class="stage">
+          <h3>Deliver</h3>
+          <ul>
+            <li>FastAPI <small>Lets any app ask for the answer</small></li>
+            <li>Git and GitHub <small>Every change is tracked and can be undone</small></li>
+          </ul>
+          <p class="zone">Beyond the platform</p>
+        </article>
+        <article class="stage bookend">
+          <h3>Ready to use</h3>
+          <p class="note">Clean, protected and useful. Then the next problem arrives.</p>
         </article>
         <div class="rail" aria-hidden="true"><i></i></div>
       </div>
