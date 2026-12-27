@@ -6,10 +6,12 @@ export interface Backdrop {
     /** Share of particles shown as "dirty" red records */
     noise: number;
     alpha: number;
+    /** 1 pulls the raw cloud into a vortex, 0 lets it scatter */
+    swirl: number;
   };
   visible: boolean;
   /** Set once the 3D code has loaded */
   render?: (time: number) => void;
 }
 
-export const backdrop: Backdrop = { state: { shape: 0, noise: 0.3, alpha: 0.85 }, visible: true };
+export const backdrop: Backdrop = { state: { shape: 0, noise: 0.3, alpha: 0.85, swirl: 1 }, visible: true };

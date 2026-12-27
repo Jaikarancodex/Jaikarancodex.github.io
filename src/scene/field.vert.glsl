@@ -1,7 +1,7 @@
 // One particle set, seven arrangements: raw cloud, stream, lattice, orbits, layers, globe, network.
 uniform float uTime, uState, uNoise, uSize, uCount;
-uniform vec2 uPointer, uOffset;
-uniform float uScale;
+uniform vec2 uPointer, uOffset, uSwirlCenter;
+uniform float uScale, uSwirl, uSwirlScale;
 attribute float aIndex;
 attribute vec4 aSeed;
 varying float vNoise;
@@ -9,9 +9,23 @@ varying float vDepth;
 
 mat2 rot(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
 
+vec3 vortex() {
+  float inward = fract(aSeed.z + uTime * .018);
+  float r = mix(5.6, .55, pow(inward, .7));
+  float arm = floor(aSeed.x * 4.) * 1.5708;
+  float spread = (fract(aSeed.x * 4.) - .5);
+  float a = arm + spread * spread * spread * 6. + 5.2 * log(r) * .55 + uTime * .22;
+  vec3 p = vec3(cos(a) * r, 1.1 - 2.1 / (r + .35) + (aSeed.y - .5) * .28 * r, sin(a) * r);
+  p.yz *= rot(-.72);
+  p.xy *= rot(.28);
+  return p * uSwirlScale + vec3(uSwirlCenter, 0.);
+}
 vec3 cloud() {
   vec3 p = (aSeed.xyz - .5) * vec3(26., 15., 14.);
   p += sin(uTime * .35 * (.4 + aSeed.w) + aSeed.yzx * 40.) * .7;
+  // Most records are drawn into a slowly turning funnel
+  float member = step(fract(aSeed.w * 13.), .78) * uSwirl;
+  if (member > 0.) p = mix(p, vortex(), smoothstep(0., 1., clamp(member * 1.5 - aSeed.y * .5, 0., 1.)));
   return p;
 }
 vec3 stream() {

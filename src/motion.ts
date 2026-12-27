@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { setupPortrait } from './portrait';
 import type { Backdrop } from './scene/backdrop';
 
 const all = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = document) =>
@@ -43,17 +42,13 @@ export function setupMotion(backdrop: Backdrop, letters: HTMLElement[]): void {
 function intro(letters: HTMLElement[]): void {
   gsap.timeline({ defaults: { ease: 'expo.out' } })
     .from(letters, { yPercent: 110, duration: 1.3, stagger: 0.05 }, 0.1)
-    .fromTo('.portrait', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5 }, 0.3)
-    .from('.portrait img', { scale: 1.5, duration: 1.9 }, 0.3)
     .from('.hero-copy > *', { y: 40, autoAlpha: 0, duration: 1.1, stagger: 0.1 }, 0.7);
 }
 
-function hero(state: { alpha: number }): void {
+function hero(state: { alpha: number; swirl: number }): void {
   const scroll = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.name', { yPercent: -35, ease: 'none', scrollTrigger: scroll });
-  const dissolve = setupPortrait(document.querySelector('.portrait')!);
-  ScrollTrigger.create({ trigger: '.hero', start: '15% top', end: '95% top', onUpdate: ({ progress }) => dissolve(progress) });
-  gsap.to('.portrait', { yPercent: 18, ease: 'none', scrollTrigger: scroll });
+  gsap.fromTo(state, { swirl: 1 }, { swirl: 0, ease: 'none', scrollTrigger: { ...scroll } });
   gsap.fromTo(state, { alpha: 0.85 }, { alpha: 0.3, ease: 'none', scrollTrigger: scroll });
 }
 

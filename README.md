@@ -14,12 +14,11 @@ TypeScript, Vite, Three.js (custom GLSL shaders), GSAP ScrollTrigger and Lenis.
 
 ```
 index.html               Page content
-public/                  Portrait and favicon
+public/                  Favicon and link preview image
 src/
   main.ts                Entry point
   motion.ts              Scroll animations
   name.ts                Stretching name in the hero
-  portrait.ts            Portrait that assembles from data tiles
   flow/                  Interactive data pipeline
   art.ts                 Drawings for the interest panels
   contact.ts             Email link and contact form
