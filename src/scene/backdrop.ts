@@ -1,0 +1,15 @@
+/** Shared between the scroll animations, which set the values, and the 3D scene, which draws them. */
+export interface Backdrop {
+  state: {
+    /** 0 raw cloud, 1 stream, 2 lattice, 3 layers, 4 globe */
+    shape: number;
+    /** Share of particles shown as "dirty" red records */
+    noise: number;
+    alpha: number;
+  };
+  visible: boolean;
+  /** Set once the 3D code has loaded */
+  render?: (time: number) => void;
+}
+
+export const backdrop: Backdrop = { state: { shape: 0, noise: 0.3, alpha: 0.85 }, visible: true };

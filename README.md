@@ -4,31 +4,39 @@ Personal portfolio of Jaikaran, Data Engineer.
 
 **Live:** https://jaikarancodex.github.io
 
+Thousands of particles start as scattered "raw data" and organize themselves as you scroll through the page.
+
 ## Built with
 
-Semantic HTML5, modern CSS (custom properties, grid, `clamp`) and JavaScript (ES modules).
-No frameworks, dependencies or build step.
+TypeScript, Vite, Three.js (custom GLSL shaders), GSAP ScrollTrigger and Lenis.
 
 ## Structure
 
 ```
-index.html          Page content
-assets/
-  css/styles.css    Theme, layout and responsive rules
-  js/main.js        Theme switch, menu, scroll effects, contact form
-  images/           Portrait and favicon
+index.html               Page content
+public/                  Portrait and favicon
+src/
+  main.ts                Entry point
+  motion.ts              Scroll animations
+  name.ts                Stretching name in the hero
+  art.ts                 Drawings for the interest panels
+  contact.ts             Email link and contact form
+  styles.css             Theme, layout and responsive rules
+  scene/                 3D particles and their shaders
+.github/workflows/       Build and deploy to GitHub Pages
 ```
 
 ## Run locally
 
-ES modules need a web server, so opening the file directly will not run the script.
+Needs Node.js 22 or newer.
 
 ```
-python -m http.server 8000
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000.
+`npm run build` type-checks the code and writes the finished site to `dist/`.
 
 ## Deploy
 
-GitHub Pages publishes the `main` branch. Pushing to `main` updates the live site.
+Pushing to `main` builds and publishes the site. In the repository settings, Pages → Source must be set to **GitHub Actions**.
